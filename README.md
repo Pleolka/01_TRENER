@@ -51,7 +51,7 @@ src/
   content/prawne/ regulamin i polityka prywatności — treść zapasowa, gdy CMS niedostępny
   components/     sekcje stron, blocks/ (bloki z CMS-u), ui/ (przyciski, kontenery)
   images/         logo, tła sekcji, zdjęcie zapasowe hero
-  layouts/        BaseLayout (head, SEO, zgody cookies), LegalLayout (regulamin, polityka)
+  layouts/        BaseLayout (head, SEO, zgody cookies)
   lib/            DatoCMS, dane strukturalne, ikony
   pages/          podstrony (routing plikowy Astro)
   styles/         tokeny CSS

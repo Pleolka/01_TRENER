@@ -5,7 +5,7 @@ import Container from './ui/Container.astro';
 import SectionBadge from './ui/SectionBadge.astro';
 import { accent } from '../lib/accent';
 
-// Strona z nagłówkiem i treścią HTML — używana przez wpisy bloga.
+// Strona z nagłówkiem i treścią HTML — wpisy bloga, Regulamin i Polityka prywatności.
 interface Props {
 	heading: string;
 	eyebrow?: string;
@@ -18,9 +18,11 @@ interface Props {
 	/* tło nagłówka — działa jak bg-main na stronie głównej (patrz SiteChrome) */
 	heroBg?: import('../lib/heroBackground').HeroImage;
 	heroAspect?: number;
+	/* mniejsze śródtytuły (H2) — dokumenty z wieloma krótkimi sekcjami */
+	smallHeadings?: boolean;
 }
 
-const { heading, eyebrow, badge, lead, toc = [], content, heroBg, heroAspect } = Astro.props;
+const { heading, eyebrow, badge, lead, toc = [], content, heroBg, heroAspect, smallHeadings = false } = Astro.props;
 // spis ma sens dopiero przy kilku sekcjach
 const showToc = toc.length >= 3;
 ---
@@ -43,7 +45,7 @@ const showToc = toc.length >= 3;
 
 	<Section pt={0} bgcolor="var(--color-page)">
 		<Container>
-			<div class:list={['post-body', { 'has-toc': showToc }]}>
+			<div class:list={['post-body', { 'has-toc': showToc, 'small-headings': smallHeadings }]}>
 				<article class="prose">
 					{content && <Fragment set:html={content} />}
 				</article>
@@ -290,6 +292,13 @@ const showToc = toc.length >= 3;
 		margin-bottom: 1.25rem;
 		font-size: clamp(1.6rem, 3vw, 2.1rem);
 		line-height: 1.25;
+	}
+
+	.small-headings .prose :global(h2) {
+		margin-top: 3rem;
+		margin-bottom: 1rem;
+		font-size: clamp(1.15rem, 1rem + 0.6vw, 1.35rem);
+		line-height: 1.35;
 	}
 
 	.prose :global(h2:first-child) {
