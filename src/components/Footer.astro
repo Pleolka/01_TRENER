@@ -1,26 +1,40 @@
 ---
-import { info } from '../assets/data/kontakt';
+// Stopka: pas „Napisz do mnie!” z przyciskiem, pod nim cztery kolumny
+// (marka i social media, menu, kontakt z danymi firmy, dokumenty),
+// na dole prawa autorskie i IKS Design.
 import { Image } from 'astro:assets';
+import { info } from '../assets/data/kontakt';
+import { list as navItems } from '../assets/data/strukturaStrony';
+import Logo from '../images/logo.svg';
 import iksLogo from '../images/logo_white_iks.png';
+import Button from './ui/Button.astro';
 import instagramIcon from '@phosphor-icons/core/assets/regular/instagram-logo.svg?raw';
 import facebookIcon from '@phosphor-icons/core/assets/regular/facebook-logo.svg?raw';
 import youtubeIcon from '@phosphor-icons/core/assets/regular/youtube-logo.svg?raw';
+import mailIcon from '@phosphor-icons/core/assets/regular/envelope-simple.svg?raw';
+import phoneIcon from '@phosphor-icons/core/assets/regular/phone.svg?raw';
+import arrowUpIcon from '@phosphor-icons/core/assets/regular/arrow-up.svg?raw';
 import { getSiteConfig } from '../lib/datocms';
 
-// linki do social mediów z CMS-u (model „Ustawienia strony”) — ikona
-// pokazuje się tylko wtedy, gdy pole w CMS-ie jest wypełnione.
+// e-mail, telefon, dane firmy i social media z CMS-u (model „Ustawienia
+// strony”) — puste pole w CMS-ie = brak pozycji w stopce;
+// plik assets/data/kontakt.js tylko jako zapas dla e-maila
 const config = await getSiteConfig();
-// e-mail i telefon z CMS-u; plik assets/data/kontakt.js tylko jako zapas
 const email = config?.email || info.mail;
 const phone = config?.phone;
-const company = [config?.companyName, config?.companyAddress?.replace(/\n+/g, ', '), config?.companyNip && `NIP ${config.companyNip}`]
-	.filter(Boolean)
-	.join(' · ');
+const companyLines = [
+	config?.companyName,
+	...(config?.companyAddress?.split(/\n+/) ?? []),
+	config?.companyNip && `NIP ${config.companyNip}`,
+].filter((line): line is string => Boolean(line?.trim()));
+
 const socials = [
 	{ name: 'Instagram', url: config?.instagramUrl, icon: instagramIcon },
 	{ name: 'Facebook', url: config?.facebookUrl, icon: facebookIcon },
 	{ name: 'YouTube', url: config?.youtubeUrl, icon: youtubeIcon },
 ].filter((s): s is typeof s & { url: string } => Boolean(s.url));
+
+const pageLinks = [{ name: 'Strona główna', path: '/' }, ...navItems];
 
 const legalLinks = [
 	{ name: 'Regulamin', path: '/regulamin' },
@@ -28,88 +42,264 @@ const legalLinks = [
 	{ name: 'Wypisz się z newslettera', path: '/newsletter-wypisz' },
 ];
 
+const current = Astro.url.pathname.replace(/\/$/, '') || '/';
 const year = new Date().getFullYear();
 ---
 
 <footer class="footer">
-	<div class="footer-main">
-		<h2>Napisz do mnie!</h2>
+	<div class="footer-inner">
+		<div class="footer-cta">
+			<div>
+				<h2>Napisz do mnie!</h2>
+				<p>Masz pytanie o współpracę 1:1, program treningowy albo dietę? Odezwij się.</p>
+			</div>
+			<Button href="/kontakt">Formularz kontaktowy</Button>
+		</div>
 
-		<a class="mail-link" href={`mailto:${email}`}>
-			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-				<rect x="2" y="4" width="20" height="16" rx="2"></rect>
-				<path d="m22 7-10 6L2 7"></path>
-			</svg>
-			{email}
-		</a>
+		<div class="footer-grid">
+			<div class="footer-brand">
+				<a class="footer-logo" href="/" aria-label="Natalia Figas — strona główna">
+					<Logo aria-hidden="true" />
+				</a>
+				<p>Trenerka personalna. Programy treningowe, dieta w aplikacji NF DIET i prowadzenie 1:1 dla kobiet biznesu.</p>
+				{
+					socials.length > 0 && (
+						<ul class="footer-social">
+							{socials.map((s) => (
+								<li>
+									<a href={s.url} target="_blank" rel="noopener noreferrer" aria-label={s.name} set:html={s.icon} />
+								</li>
+							))}
+						</ul>
+					)
+				}
+			</div>
 
-		{phone && (
-			<a class="mail-link" href={`tel:${phone.replace(/[^+\d]/g, '')}`}>
-				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-					<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"></path>
-				</svg>
-				{phone}
-			</a>
-		)}
-
-		{
-			socials.length > 0 && (
-				<ul class="footer-social">
-					{socials.map((s) => (
-						<li>
-							<a
-								href={s.url}
-								target="_blank"
-								rel="noopener noreferrer"
-								aria-label={s.name}
-								set:html={s.icon}
-							/>
-						</li>
-					))}
+			<nav class="footer-col" aria-labelledby="footer-pages">
+				<h3 id="footer-pages">Na stronie</h3>
+				<ul>
+					{
+						pageLinks.map((item) => (
+							<li>
+								<a href={item.path} aria-current={item.path === current ? 'page' : undefined}>
+									{item.name}
+								</a>
+							</li>
+						))
+					}
 				</ul>
-			)
-		}
+			</nav>
 
-		<ul class="footer-legal">
-			{
-				legalLinks.map((item) => (
+			<div class="footer-col">
+				<h3>Kontakt</h3>
+				<ul class="footer-contact">
 					<li>
-						<a href={item.path}>{item.name}</a>
+						<a href={`mailto:${email}`}>
+							<span class="icon" set:html={mailIcon} />
+							{email}
+						</a>
 					</li>
-				))
-			}
-			<li>
-				<button type="button" data-cookie-settings>Ustawienia cookies</button>
-			</li>
-		</ul>
-	</div>
+					{
+						phone && (
+							<li>
+								<a href={`tel:${phone.replace(/[^+\d]/g, '')}`}>
+									<span class="icon" set:html={phoneIcon} />
+									{phone}
+								</a>
+							</li>
+						)
+					}
+				</ul>
+				{
+					companyLines.length > 0 && (
+						<address class="footer-company">
+							{companyLines.map((line) => (
+								<span>{line}</span>
+							))}
+						</address>
+					)
+				}
+			</div>
 
-	<div class="footer-credit">
-		<hr />
-		<span>&copy; {year} {info.imie}</span>
-		{company && <span class="company">{company}</span>}
-		<a href="https://iksdesign.pl/" target="_blank" rel="noopener noreferrer">
-			<Image src={iksLogo} alt="" width={31} height={20} densities={[1, 2]} />
-			IKS Design
-		</a>
+			<nav class="footer-col" aria-labelledby="footer-docs">
+				<h3 id="footer-docs">Informacje</h3>
+				<ul>
+					{
+						legalLinks.map((item) => (
+							<li>
+								<a href={item.path}>{item.name}</a>
+							</li>
+						))
+					}
+					<li>
+						<button type="button" data-cookie-settings>Ustawienia cookies</button>
+					</li>
+				</ul>
+			</nav>
+		</div>
+
+		<div class="footer-bottom">
+			<span>&copy; {year} {info.imie}. Wszelkie prawa zastrzeżone.</span>
+			<a class="credit" href="https://iksdesign.pl/" target="_blank" rel="noopener noreferrer">
+				<Image src={iksLogo} alt="" width={31} height={20} densities={[1, 2]} />
+				IKS Design
+			</a>
+			<a class="to-top" href="#top" data-to-top>
+				Na górę
+				<span class="icon" set:html={arrowUpIcon} />
+			</a>
+		</div>
 	</div>
 </footer>
+
+<script>
+	// „Na górę” — płynnie (albo od razu, gdy ktoś ma wyłączone animacje)
+	document.querySelectorAll('[data-to-top]').forEach((link) =>
+		link.addEventListener('click', (event) => {
+			event.preventDefault();
+			const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+			window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+		}),
+	);
+</script>
 
 <style>
 	.footer {
 		background: var(--color-footer);
 		/* oddzielona linią od treści — tak jak pasek nawigacji */
 		border-top: 1px solid var(--color-border);
-		color: var(--color-white);
-		text-align: center;
-		padding-top: 3rem;
+		color: var(--color-font);
 	}
 
+	.footer-inner {
+		width: min(100% - 2 * var(--container-gutter), var(--container-max));
+		margin-inline: auto;
+	}
+
+	/* --- pas „Napisz do mnie!” */
+	.footer-cta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1.5rem 3rem;
+		padding: clamp(2.5rem, 2rem + 2vw, 4rem) 0;
+		border-bottom: 1px solid var(--color-border);
+	}
+
+	.footer-cta h2 {
+		margin: 0 0 0.5rem;
+		color: var(--color-energy);
+		font-size: clamp(2rem, 1.4rem + 3vw, 3.5rem);
+		line-height: 1.15;
+	}
+
+	.footer-cta p {
+		margin: 0;
+		max-width: 34rem;
+		color: var(--color-muted);
+	}
+
+	/* --- kolumny */
+	.footer-grid {
+		display: grid;
+		grid-template-columns: 1.5fr repeat(3, 1fr);
+		gap: 2.5rem 3rem;
+		padding: clamp(2.5rem, 2rem + 2vw, 3.5rem) 0;
+	}
+
+	.footer-brand p {
+		margin: 1.25rem 0 0;
+		max-width: 22rem;
+		font-size: 0.9rem;
+		line-height: 1.6;
+		color: var(--color-muted);
+	}
+
+	.footer-logo {
+		display: inline-block;
+	}
+
+	.footer-logo :global(svg) {
+		display: block;
+		height: 3.75rem;
+		width: auto;
+		aspect-ratio: 2222 / 892;
+		overflow: visible;
+	}
+
+	.footer-col h3 {
+		margin: 0 0 1.1rem;
+		font-family: var(--font-family-body);
+		font-size: 0.8rem;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--color-white);
+	}
+
+	.footer-col ul {
+		display: flex;
+		flex-direction: column;
+		gap: 0.7rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.footer-col :is(a, button) {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.55rem;
+		padding: 0;
+		font: inherit;
+		font-size: 0.95rem;
+		text-align: left;
+		color: var(--color-font);
+		background: none;
+		border: 0;
+		cursor: pointer;
+		text-decoration: none;
+		transition: color 0.2s ease;
+	}
+
+	.footer-col :is(a, button):hover,
+	.footer-col a[aria-current='page'] {
+		color: var(--color-accent);
+	}
+
+	.footer-contact a {
+		font-weight: 600;
+		color: var(--color-white);
+		word-break: break-word;
+	}
+
+	.icon {
+		display: inline-flex;
+		flex-shrink: 0;
+	}
+
+	.icon :global(svg) {
+		width: 1.15rem;
+		height: 1.15rem;
+	}
+
+	.footer-company {
+		display: flex;
+		flex-direction: column;
+		gap: 0.2rem;
+		margin-top: 1.25rem;
+		font-style: normal;
+		font-size: 0.85rem;
+		line-height: 1.5;
+		color: var(--color-muted);
+	}
+
+	/* --- social media */
 	.footer-social {
 		display: flex;
-		justify-content: center;
 		gap: 0.75rem;
-		margin: 0;
+		margin: 1.5rem 0 0;
 		padding: 0;
 		list-style: none;
 	}
@@ -140,112 +330,84 @@ const year = new Date().getFullYear();
 		height: 1.35rem;
 	}
 
-	.footer-main {
-		max-width: 32rem;
-		margin-inline: auto;
-		padding: 0 1.5rem 2.5rem;
+	/* --- pasek na dole */
+	.footer-bottom {
 		display: flex;
-		flex-direction: column;
+		flex-wrap: wrap;
 		align-items: center;
-		gap: 1rem;
-	}
-
-	.footer-main h2 {
-		color: var(--color-energy);
-		font-size: clamp(2rem, 1.4rem + 3vw, 3.5rem);
-		line-height: 1.15;
-		margin: 0;
-	}
-
-	.mail-link {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.6rem;
-		color: var(--color-white);
-		text-decoration: none;
-		font-weight: 600;
-		transition: color 0.2s ease;
-	}
-
-	.mail-link:hover {
-		color: var(--color-accent);
-	}
-
-	.mail-link svg {
-		flex-shrink: 0;
-		width: 1.1rem;
-		height: 1.1rem;
-	}
-
-	.footer-legal {
-		list-style: none;
-		margin: 0.5rem 0 0;
-		padding: 0;
-		display: flex;
-		gap: 1.5rem;
-	}
-
-	.footer-legal :is(a, button) {
-		padding: 0;
-		font: inherit;
-		color: var(--color-white);
-		background: none;
-		border: 0;
-		cursor: pointer;
-		opacity: 0.75;
-		text-decoration: none;
-		font-size: var(--font-size-label);
-		transition: opacity 0.2s ease;
-	}
-
-	.footer-legal :is(a, button):hover {
-		opacity: 1;
-	}
-
-	.footer-credit {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 0.85rem;
-		padding-bottom: 2rem;
-	}
-
-	.footer-credit hr {
-		width: 100%;
-		border: 0;
+		gap: 0.75rem 2rem;
+		padding: 1.5rem 0 2rem;
 		border-top: 1px solid var(--color-border);
-		margin: 0 0 0.85rem;
+		font-size: 0.8rem;
 	}
 
-	.footer-credit span,
-	.footer-credit a {
+	.footer-bottom span,
+	.footer-bottom a {
 		color: var(--color-white);
-		opacity: 0.5;
-		font-size: 0.8rem;
+		opacity: 0.55;
 		text-decoration: none;
 		transition: opacity 0.2s ease;
 	}
 
-	.footer-credit a {
+	.footer-bottom a:hover {
+		opacity: 0.9;
+	}
+
+	.footer-bottom a {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.5rem;
 	}
 
-	.footer-credit a img {
+	.credit img {
 		display: block;
 		width: auto;
 		height: 20px;
 	}
 
-	.footer-credit a:hover {
-		opacity: 0.85;
+	.to-top {
+		margin-left: auto;
 	}
 
-	@media (max-width: 575px) {
-		.footer-legal {
+	.to-top .icon :global(svg) {
+		width: 0.95rem;
+		height: 0.95rem;
+	}
+
+	/* tablet: marka na całą szerokość, pod nią trzy kolumny */
+	@media (max-width: 999px) {
+		.footer-grid {
+			grid-template-columns: repeat(3, 1fr);
+		}
+
+		.footer-brand {
+			grid-column: 1 / -1;
+		}
+
+		.footer-brand p {
+			max-width: 34rem;
+		}
+	}
+
+	/* telefon: menu i informacje obok siebie, kontakt pod nimi */
+	@media (max-width: 599px) {
+		.footer-grid {
+			grid-template-columns: 1fr 1fr;
+			gap: 2.25rem 1.5rem;
+		}
+
+		.footer-grid > :nth-child(3) {
+			grid-column: 1 / -1;
+			order: 1;
+		}
+
+		.footer-bottom {
 			flex-direction: column;
-			gap: 0.75rem;
+			align-items: flex-start;
+		}
+
+		.to-top {
+			margin-left: 0;
 		}
 	}
 </style>
