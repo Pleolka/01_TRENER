@@ -1,5 +1,4 @@
 ---
-layout: ../layouts/LegalLayout.astro
 title: Regulamin
 heading: REGULAMIN SERWISU INTERNETOWEGO NATALIAFIGAS.PL
 description: 'Regulamin serwisu internetowego — zasady korzystania, zakupy, reklamacje i odstąpienie od umowy.'

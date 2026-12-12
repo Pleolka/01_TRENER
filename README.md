@@ -38,6 +38,7 @@ Bez tokenu strona też się zbuduje — sekcje z CMS-u pokażą treści zapasowe
 - **Publikacja w DatoCMS** uruchamia nowy build na Netlify (webhook), po ok. 15 s zmiany są na stronie. Netlify odsyła wynik buildu do DatoCMS (przycisk „Build status”).
 - **Push na `main`** też buduje i publikuje stronę automatycznie.
 - **Formularze** (kontakt, newsletter, wypis z newslettera) obsługuje Netlify Forms; powiadomienia o zgłoszeniach idą e-mailem (ustawienia: Netlify → Forms → Submission notifications).
+- **Regulamin i Polityka prywatności**: treść w DatoCMS (model „Strona prawna”, rekordy `regulamin` i `polityka-prywatnosci`). Model i rekordy zakłada raz `node --env-file=.env scripts/datocms-strony-prawne.mjs --zapisz`. Gdy rekordu brak, strona pokazuje treść z `src/content/prawne/*.md`.
 - **Menu** i podstrony: `src/assets/data/strukturaStrony.js`. Sklep jest chwilowo ukryty (`SHOP_PUBLISHED`).
 - **Wygląd**: kolory, fonty i odstępy w `src/styles/tokens.css`; bloki sekcji w `src/components/blocks/`.
 - **SEO**: sitemap (`@astrojs/sitemap`), `robots.txt` i `llms.txt` generowane w `src/pages/`, dane strukturalne JSON-LD w `src/lib/structuredData.ts`, adres produkcyjny w `astro.config.mjs` (`site`).
@@ -47,6 +48,7 @@ Bez tokenu strona też się zbuduje — sekcje z CMS-u pokażą treści zapasowe
 ```text
 src/
   assets/data/    menu i dane kontaktowe (zapas, gdy CMS niedostępny)
+  content/prawne/ regulamin i polityka prywatności — treść zapasowa, gdy CMS niedostępny
   components/     sekcje stron, blocks/ (bloki z CMS-u), ui/ (przyciski, kontenery)
   images/         logo, tła sekcji, zdjęcie zapasowe hero
   layouts/        BaseLayout (head, SEO, zgody cookies), LegalLayout (regulamin, polityka)

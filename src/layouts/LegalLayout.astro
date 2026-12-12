@@ -1,20 +1,25 @@
 ---
-// Regulamin i Polityka prywatności (pliki .md w src/pages) — całość
-// w kroju tekstu (Montserrat), wyśrodkowana, mniejszą czcionką.
+// Regulamin i Polityka prywatności (treść z DatoCMS albo z src/content/prawne)
+// — całość w kroju tekstu (Montserrat), wyśrodkowana, mniejszą czcionką.
 import BaseLayout from './BaseLayout.astro';
 import SiteChrome from '../components/SiteChrome.astro';
 import Section from '../components/ui/Section.astro';
 import Container from '../components/ui/Container.astro';
 
-const { frontmatter } = Astro.props;
-const heading = frontmatter.heading || frontmatter.title;
+interface Props {
+	title: string;
+	heading?: string | null;
+	description: string;
+}
+
+const { title, heading, description } = Astro.props;
 ---
 
-<BaseLayout title={frontmatter.title} description={frontmatter.description}>
+<BaseLayout title={title} description={description}>
 	<SiteChrome>
 		<Section pb={0}>
 			<Container>
-				<h1 class="legal-heading">{heading}</h1>
+				<h1 class="legal-heading">{heading || title}</h1>
 			</Container>
 		</Section>
 

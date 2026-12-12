@@ -1,0 +1,26 @@
+---
+// Strona prawna (Regulamin, Polityka prywatności): treść z DatoCMS
+// (model „Strona prawna”), a bez niej — zapasowa z pliku .md.
+import type { MarkdownInstance } from 'astro';
+import LegalLayout from '../layouts/LegalLayout.astro';
+import { getLegalPage } from '../lib/legal';
+
+interface Props {
+	slug: string;
+	// plik .md z frontmatter: title, heading, description
+	fallback: MarkdownInstance<Record<string, string>>;
+}
+
+const { slug, fallback } = Astro.props;
+const page = await getLegalPage(slug);
+const cms = page?.content?.trim() ? page : null;
+const { frontmatter, Content } = fallback;
+---
+
+<LegalLayout
+	title={cms?.title || frontmatter.title}
+	heading={cms ? cms.heading : frontmatter.heading}
+	description={cms?.metaDescription || frontmatter.description}
+>
+	{cms ? <Fragment set:html={cms.content} /> : <Content />}
+</LegalLayout>
