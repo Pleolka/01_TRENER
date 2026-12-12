@@ -20,7 +20,11 @@ const cms = page?.content?.trim() ? page : null;
 
 const title = cms?.title || fallback.frontmatter.title;
 const description = cms?.metaDescription || fallback.frontmatter.description;
-const { html, toc } = withToc(cleanHtml(cms?.content ?? (await fallback.compiledContent())));
+// tytuł strony jest już nad treścią — H1 wklejony do treści (np. „REGULAMIN
+// SERWISU…”) pomijamy. Spis treści z nagłówków H2, a gdy sekcje są na H3 — z H3.
+const clean = cleanHtml(cms?.content ?? (await fallback.compiledContent())).replace(/<h1>[\s\S]*?<\/h1>/gi, '');
+const level = (clean.match(/<h2>/gi) ?? []).length >= 3 ? 'h2' : 'h3';
+const { html, toc } = withToc(clean, level);
 ---
 
 <BaseLayout title={title} description={description}>

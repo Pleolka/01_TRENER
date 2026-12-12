@@ -12,6 +12,8 @@ export const cleanHtml = (html) =>
     .replace(/\sclass="([^"]*)"/gi, (match, value) => (KEEP_CLASS.test(value) ? match : ''))
     .replace(/\s(style|id|dir|tabindex|scope|aria-[a-z-]+|data-[a-z-]+)="[^"]*"/gi, '')
     .replace(/<p>(\s|&nbsp;|<br\s*\/?>)*<\/p>/gi, '')
+    .replace(/<a\b[^>]*>\s*<\/a>/gi, '')
+    .replace(/<(ul|ol)>\s*<\/\1>/gi, '')
     .replace(/\n{2,}/g, '\n')
     .trim();
 
@@ -24,17 +26,18 @@ const slug = (text) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
-// nadaje nagłówkom H2 kotwice i zwraca listę do spisu treści
-export const withToc = (html) => {
+// nadaje nagłówkom (domyślnie H2) kotwice i zwraca listę do spisu treści
+export const withToc = (html, tag = 'h2') => {
   const toc = [];
   const used = new Set();
-  const withIds = html.replace(/<h2>([\s\S]*?)<\/h2>/gi, (_, inner) => {
+  const pattern = new RegExp(`<${tag}>([\\s\\S]*?)<\\/${tag}>`, 'gi');
+  const withIds = html.replace(pattern, (_, inner) => {
     const label = inner.replace(/<[^>]+>/g, '').trim();
     let id = slug(label) || 'sekcja';
     for (let n = 2; used.has(id); n++) id = `${slug(label)}-${n}`;
     used.add(id);
     toc.push({ id, label });
-    return `<h2 id="${id}">${inner}</h2>`;
+    return `<${tag} id="${id}">${inner}</${tag}>`;
   });
   return { html: withIds, toc };
 };

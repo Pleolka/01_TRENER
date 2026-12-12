@@ -294,20 +294,20 @@ const showToc = toc.length >= 3;
 		line-height: 1.25;
 	}
 
-	.small-headings .prose :global(h2) {
+	.small-headings .prose :global(:is(h2, h3)) {
 		margin-top: 3rem;
 		margin-bottom: 1rem;
 		font-size: clamp(1.15rem, 1rem + 0.6vw, 1.35rem);
 		line-height: 1.35;
 	}
 
-	.prose :global(h2:first-child) {
+	.prose :global(:is(h2, h3):first-child) {
 		margin-top: 0;
 	}
 
 	/* kotwice ze spisu treści: nagłówek nie chowa się pod menu, także gdy pasek
 	   kurczy się w trakcie przewijania od góry strony */
-	.prose :global(h2) {
+	.prose :global(:is(h2, h3)) {
 		scroll-margin-top: 9rem;
 	}
 
